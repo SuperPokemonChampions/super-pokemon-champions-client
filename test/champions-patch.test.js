@@ -8,6 +8,13 @@ require('../play.pokemonshowdown.com/js/battle-dex.js');
 vm.runInThisContext(fs.readFileSync(require.resolve('../play.pokemonshowdown.com/js/battle-choices.js'),'utf8'));
 vm.runInThisContext(fs.readFileSync(require.resolve('../play.pokemonshowdown.com/js/battle-dex-search.js'),'utf8'));
 describe('Champions client patch', () => {
+ it('lists legal older-generation moves for Charizard and Calyrex', () => {
+  for (const [species, move] of [['charizard', 'dragonrage'], ['calyrex', 'astralbarrage'], ['calyrexshadow', 'astralbarrage']]) {
+   const search = new DexSearch('move', 'superchampionssingles6v6', species);
+   assert(search.typedSearch.canLearn(species, move), species + ': ' + move);
+   assert(search.typedSearch.getBaseResults().some(row => row[0] === 'move' && row[1] === move), species + ': ' + move);
+  }
+ });
  it('shows the base ability selection for Charizardite X', () => {
   const search = new DexSearch();
   search.setType('ability', 'superchampionssingles6v6', {species: 'Charizard', item: 'Charizardite X'});
