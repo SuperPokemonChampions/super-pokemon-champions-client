@@ -45,6 +45,12 @@
 				buf += '<div class="menugroup"><form class="battleform" data-search="1">';
 				buf += '<p><label class="label">Format:</label>' + this.renderFormats() + '</p>';
 				buf += '<p><label class="label">Team:</label>' + this.renderTeams() + '</p>';
+				buf += '<p><label><input type="checkbox" name="singleplayer" /> Single-player vs bot</label></p>';
+				buf += '<p><label>Bot team: <select name="botteam"><option value="random">Random Pokémon</option>';
+				for (var botTeamIndex = 0; botTeamIndex < (Storage.teams || []).length; botTeamIndex++) {
+					buf += '<option value="' + botTeamIndex + '">' + BattleLog.escapeHTML(Storage.teams[botTeamIndex].name) + '</option>';
+				}
+				buf += '</select></label></p>';
 				buf += '<p><label class="label" name="partner" style="display:none">';
 				buf += 'Partner:<br />';
 				buf += '<input class="partnerselect" /><button name="partnersubmit">Invite</button></label></p>';
@@ -1127,6 +1133,8 @@
 			var $formatButton = $searchForm.find('button[name=format]');
 			var $teamButton = $searchForm.find('button[name=team]');
 			var $privacyCheckbox = $searchForm.find('input[name=private]');
+			var singlePlayer = $searchForm.find('input[name=singleplayer]').prop('checked');
+			var botTeamIndex = $searchForm.find('select[name=botteam]').val();
 
 			var format = $formatButton.val();
 			var teamIndex = $teamButton.val();
@@ -1148,6 +1156,22 @@
 
 			var self = this;
 			app.sendTeam(team, function () {
+				if (singlePlayer) {
+					var botTeam = botTeamIndex === 'random' ? null : Storage.teams[+botTeamIndex];
+					if (botTeamIndex !== 'random' && !botTeam) {
+						app.addPopupMessage('Please select a valid team for the bot.');
+						self.updateSearch();
+						return;
+					}
+					var startBotBattle = function (loadedTeam) {
+						var packedTeam = loadedTeam ? Storage.getPackedTeam(loadedTeam) : '';
+						app.send('/aibattle ' + format + ',' + packedTeam);
+						self.updateSearch();
+					};
+					if (botTeam && botTeam.teamid && !botTeam.loaded) app.loadTeam(botTeam, startBotBattle);
+					else startBotBattle(botTeam);
+					return;
+				}
 				self.searchDelay = setTimeout(function () {
 					app.send(self.adjustPrivacy($privacyCheckbox.is(':checked')) + '/search ' + format);
 				}, 3000);

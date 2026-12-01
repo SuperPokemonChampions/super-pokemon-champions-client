@@ -1338,11 +1338,11 @@ class BattleAbilitySearch extends BattleTypedSearch<'ability'> {
 
 		const item = dex.items.get(this.set?.item || '');
 		const mega = species.isMega ? species : dex.species.get(item.megaStone?.[species.baseSpecies] || '');
-		if (this.formatType === 'champions' && mega.abilities['1'] === 'Levitate' &&
+		if (this.formatType === 'champions' && mega.abilities['1'] &&
 			mega.baseSpecies === species.baseSpecies) {
 			species = dex.species.get(mega.baseSpecies);
-			const alternate = species.abilities['1'] || species.abilities['H'];
-			abilitySet.unshift(['html', `Choose <strong>${alternate}</strong> for Levitate after Mega Evolution. Choose ${species.abilities['0']} for ${mega.abilities['0']}.`]);
+			const alternate = mega.abilities['1'] === 'Sheer Force' ? species.abilities['H'] : species.abilities['1'] || species.abilities['H'];
+			abilitySet.unshift(['html', `Choose <strong>${alternate}</strong> for ${mega.abilities['1']} after Mega Evolution. Choose ${species.abilities['0']} for ${mega.abilities['0']}.`]);
 		} else if (species.isMega) {
 			abilitySet.unshift(['html', `Will be <strong>${species.abilities['0']}</strong> after Mega Evolving.`]);
 			species = dex.species.get(species.baseSpecies);

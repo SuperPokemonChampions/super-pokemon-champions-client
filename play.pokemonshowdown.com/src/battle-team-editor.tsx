@@ -992,7 +992,7 @@ export class TeamEditor extends preact.Component<{
 				let species = editor.dex.species.get(set.species);
 				if (species.baseSpecies === 'Palafin' && toID(set.ability) === 'zerotohero') species = editor.dex.species.get('Palafin-Hero');
 				if (species.baseSpecies === 'Zygarde' && toID(set.ability) === 'powerconstruct') species = editor.dex.species.get('Zygarde-Complete');
-				return total + species.bst;
+				return total + (['Slaking', 'Regigigas', 'Archeops'].includes(species.baseSpecies) ? species.bst / 2 : species.bst);
 			}, 0)} / 3050</p>}
 			<ul class="tabbar">
 				<li><button onClick={this.setTab} value="wizard" class={`button${this.wizard ? ' cur' : ''}`}>

@@ -1245,7 +1245,7 @@
 						var species = teamDex.species.get(set.species);
 						if (species.baseSpecies === 'Zygarde' && toID(set.ability) === 'powerconstruct') species = teamDex.species.get('Zygarde-Complete');
 						if (species.baseSpecies === 'Palafin' && toID(set.ability) === 'zerotohero') species = teamDex.species.get('Palafin-Hero');
-						return total + species.bst;
+						return total + (['Slaking', 'Regigigas', 'Archeops'].includes(species.baseSpecies) ? species.bst / 2 : species.bst);
 					}, 0);
 					buf += '<p>Team BST: ' + teamBST + ' / 3050</p>';
 				}

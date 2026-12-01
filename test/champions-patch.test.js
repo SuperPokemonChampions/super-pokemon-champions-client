@@ -8,6 +8,22 @@ require('../play.pokemonshowdown.com/js/battle-dex.js');
 vm.runInThisContext(fs.readFileSync(require.resolve('../play.pokemonshowdown.com/js/battle-choices.js'),'utf8'));
 vm.runInThisContext(fs.readFileSync(require.resolve('../play.pokemonshowdown.com/js/battle-dex-search.js'),'utf8'));
 describe('Champions client patch', () => {
+ it('shows the December move, item, and Mega Steelix data', () => {
+  const dex = Dex.mod('champions');
+  for (const [id, accuracy] of [['darkvoid',90],['grasswhistle',90],['hypnosis',90],['lovelykiss',90],['sleeppowder',90],['sing',90],['spore',95],['yawn',95]]) {
+   assert.equal(dex.moves.get(id).accuracy, accuracy, id);
+   assert.equal(dex.moves.get(id).pp, 8, id);
+  }
+  assert.equal(dex.moves.get('lovelykiss').type, 'Ice');
+  assert.equal(dex.moves.get('powerwhip').basePower, 110);
+  assert.equal(dex.moves.get('acrobatics').basePower, 50);
+  assert(dex.items.get('shinepowder').exists);
+  assert.equal(dex.items.get('shinepowder').spritenum, dex.items.get('brightpowder').spritenum);
+  assert.equal(dex.species.get('steelixmega').abilities['1'], 'Sheer Force');
+  const search = new DexSearch();
+  search.setType('ability', 'superchampionssingles6v6', {species:'Steelix', item:'Steelixite'});
+  assert(search.typedSearch.getBaseResults().some(row => row[0] === 'html' && /Sheer Force/.test(row[1])));
+ });
  it('lists legal older-generation moves for Charizard and Calyrex', () => {
   for (const [species, move] of [['charizard', 'dragonrage'], ['calyrex', 'astralbarrage'], ['calyrexshadow', 'astralbarrage']]) {
    const search = new DexSearch('move', 'superchampionssingles6v6', species);
