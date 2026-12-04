@@ -84,6 +84,8 @@ describe('Champions client patch', () => {
   }
   assert.equal(dex.moves.get('lastresort').accuracy,90);
   assert.equal(dex.moves.get('overheat').basePower,110);
+  assert.match(dex.moves.get('seismictoss').desc, /No Guard/);
+  assert.match(dex.abilities.get('noguard').desc, /Seismic Toss/);
  });
  it('includes Standardite and Fairy Hidden Power', () => {
   const dex = Dex.mod('champions'); assert(dex.items.get('standardite').exists); assert.equal(dex.moves.get('hiddenpowerfairy').type,'Fairy');
