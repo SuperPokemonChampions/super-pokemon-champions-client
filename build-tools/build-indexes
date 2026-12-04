@@ -1108,7 +1108,7 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 			championsDex.moves.get(move), species, championsValidator.allSources(species), {level: 50}
 		);
 		const aromatherapy = species.types.includes('Grass');
-		const poisonSting = canLearn('infestation') && canLearn('poisonjab');
+		const poisonSting = canLearn('infestation') || canLearn('poisonjab');
 		if (!aromatherapy && !poisonSting) continue;
 		let learnset = championsLearnsets[species.id];
 		if (!learnset) {

@@ -32,7 +32,7 @@ describe('Champions client patch', () => {
   }
  });
  it('shows the new Aromatherapy and Poison Sting learnsets in the move picker', () => {
-  for (const [species, move] of [['treecko', 'aromatherapy'], ['gengar', 'poisonsting']]) {
+  for (const [species, move] of [['treecko', 'aromatherapy'], ['gengar', 'poisonsting'], ['oddish', 'poisonsting'], ['venusaur', 'poisonsting']]) {
    const search = new DexSearch('move', 'superchampionssingles6v6', species);
    assert(search.typedSearch.canLearn(species, move), species + ': ' + move);
    assert(search.typedSearch.getBaseResults().some(row => row[0] === 'move' && row[1] === move), species + ': ' + move);
@@ -49,6 +49,7 @@ describe('Champions client patch', () => {
   const dex = Dex.mod('champions');
   assert.deepEqual(dex.species.get('gengar').abilities, {0: 'Cursed Body', 1: 'Levitate'});
   assert.equal(dex.species.get('scyther').baseStats.spa, 50);
+  assert.equal(dex.species.get('pikachu').baseStats.spe, 100);
   for (const [id, pp] of Object.entries({revivalblessing: 1, sketch: 1, encore: 8, closecombat: 8, recover: 5, earthquake: 12, icebeam: 16, shadowball: 16, tackle: 20})) {
    assert.equal(dex.moves.get(id).pp, pp, id);
    assert.equal(dex.moves.get(id).noPPBoosts, true, id);
