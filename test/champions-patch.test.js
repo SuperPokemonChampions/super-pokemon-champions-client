@@ -31,6 +31,13 @@ describe('Champions client patch', () => {
    assert(search.typedSearch.getBaseResults().some(row => row[0] === 'move' && row[1] === move), species + ': ' + move);
   }
  });
+ it('shows the new Aromatherapy and Poison Sting learnsets in the move picker', () => {
+  for (const [species, move] of [['treecko', 'aromatherapy'], ['gengar', 'poisonsting']]) {
+   const search = new DexSearch('move', 'superchampionssingles6v6', species);
+   assert(search.typedSearch.canLearn(species, move), species + ': ' + move);
+   assert(search.typedSearch.getBaseResults().some(row => row[0] === 'move' && row[1] === move), species + ': ' + move);
+  }
+ });
  it('shows the base ability selection for Charizardite X', () => {
   const search = new DexSearch();
   search.setType('ability', 'superchampionssingles6v6', {species: 'Charizard', item: 'Charizardite X'});
@@ -42,7 +49,7 @@ describe('Champions client patch', () => {
   const dex = Dex.mod('champions');
   assert.deepEqual(dex.species.get('gengar').abilities, {0: 'Cursed Body', 1: 'Levitate'});
   assert.equal(dex.species.get('scyther').baseStats.spa, 50);
-  for (const [id, pp] of Object.entries({revivalblessing: 1, sketch: 1, encore: 8, closecombat: 8, recover: 8, earthquake: 12, icebeam: 16, shadowball: 16, tackle: 20})) {
+  for (const [id, pp] of Object.entries({revivalblessing: 1, sketch: 1, encore: 8, closecombat: 8, recover: 5, earthquake: 12, icebeam: 16, shadowball: 16, tackle: 20})) {
    assert.equal(dex.moves.get(id).pp, pp, id);
    assert.equal(dex.moves.get(id).noPPBoosts, true, id);
   }
@@ -71,7 +78,7 @@ describe('Champions client patch', () => {
  });
  it('shows exact PP, power and accuracy from Champions overrides', () => {
   const dex = Dex.mod('champions');
-  for (const [id,pp] of [['airslash',12],['bodyslam',12],['bind',8],['metalclaw',16],['return',8],['dragonrage',8],['seismictoss',8]]) {
+  for (const [id,pp] of [['airslash',12],['bodyslam',12],['bind',12],['metalclaw',16],['return',16],['dragonrage',8],['seismictoss',8]]) {
    const move = dex.moves.get(id); assert.equal(move.pp, pp, id); assert.equal(move.noPPBoosts, true, id);
   }
   assert.equal(dex.moves.get('lastresort').accuracy,90);

@@ -1080,6 +1080,8 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 		'sinistea', 'slaking', 'solosis', 'wynaut', 'wobbuffet',
 	]);
 	const championsDex = Dex.mod('champions');
+	const {TeamValidator} = require('../caches/Super-Pokemon-Champions/dist/sim/team-validator');
+	const championsValidator = new TeamValidator('superchampionssingles6v6');
 	for (const id in championsLearnsets) {
 		const species = championsDex.species.get(id);
 		const learnset = championsLearnsets[id];
@@ -1099,6 +1101,25 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 		} else {
 			learnset.workup = '9a';
 		}
+	}
+	for (const species of championsDex.species.all()) {
+		if (!species.exists || species.isNonstandard) continue;
+		const canLearn = move => !championsValidator.checkCanLearn(
+			championsDex.moves.get(move), species, championsValidator.allSources(species), {level: 50}
+		);
+		const aromatherapy = species.types.includes('Grass');
+		const poisonSting = canLearn('infestation') && canLearn('poisonjab');
+		if (!aromatherapy && !poisonSting) continue;
+		let learnset = championsLearnsets[species.id];
+		if (!learnset) {
+			learnset = championsLearnsets[species.id] = {};
+			for (const move of ['taunt', 'hiddenpower', 'quickattack', 'refresh', 'return', 'toxic']) learnset[move] = '9a';
+			if (!endeavorExceptions.has(species.id) && !species.types.includes('Ghost')) learnset.endeavor = '9a';
+			if (!workUpExceptions.has(species.id)) learnset.workup = '9a';
+			if (!auraSphereExceptions.has(species.id) && canLearn('focusblast')) learnset.aurasphere = '9a';
+		}
+		if (aromatherapy) learnset.aromatherapy = '9a';
+		if (poisonSting) learnset.poisonsting = '9a';
 	}
 	const SSDLC1Learnsets = Dex.mod('gen8dlc1').data.Learnsets;
 	for (const id in SSDLC1Learnsets) {

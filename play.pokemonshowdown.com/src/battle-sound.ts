@@ -101,6 +101,116 @@ export class BattleBGM {
 	}
 }
 
+type YouTubePlayer = {
+	playVideo(): void;
+	pauseVideo(): void;
+	seekTo(seconds: number, allowSeekAhead: boolean): void;
+	setVolume(volume: number): void;
+	destroy(): void;
+};
+
+let youtubeAPI: Promise<any> | null = null;
+function loadYouTubeAPI(): Promise<any> {
+	const browser = window as any;
+	if (browser.YT?.Player) return Promise.resolve(browser.YT);
+	if (youtubeAPI) return youtubeAPI;
+	youtubeAPI = new Promise((resolve, reject) => {
+		const previous = browser.onYouTubeIframeAPIReady;
+		browser.onYouTubeIframeAPIReady = () => {
+			if (typeof previous === 'function') previous();
+			resolve(browser.YT);
+		};
+		const script = document.createElement('script');
+		script.src = 'https://www.youtube.com/iframe_api';
+		script.onerror = () => reject(new Error('YouTube player could not be loaded'));
+		document.head.appendChild(script);
+	});
+	return youtubeAPI;
+}
+
+/** A visible YouTube player, governed by the same active-battle and mute rules as other BGM. */
+export class YouTubeBattleBGM extends BattleBGM {
+	player: YouTubePlayer | null = null;
+	panel: HTMLDivElement | null = null;
+	ready = false;
+	loading = false;
+	destroyed = false;
+	constructor() { super('youtube:3pPR6IOV7Rg', 0, 0); }
+	override actuallyResume() {
+		if (this !== BattleSound.currentBgm() || this.destroyed) return;
+		if (this.panel) this.panel.style.display = '';
+		if (this.player && this.ready) {
+			this.player.setVolume(BattleSound.bgmVolume);
+			if (this.willRewind) this.player.seekTo(0, true);
+			this.willRewind = false;
+			if (!this.isActuallyPlaying) this.player.playVideo();
+			this.isActuallyPlaying = true;
+			return;
+		}
+		if (this.loading) return;
+		this.loading = true;
+		const panel = document.createElement('div');
+		panel.className = 'champions-battle-music';
+		panel.style.cssText = 'position:fixed;right:8px;bottom:60px;width:200px;z-index:1000;background:#222;color:white;padding:4px;';
+		const label = document.createElement('div');
+		label.textContent = 'Battle music — press play if needed';
+		const mount = document.createElement('div');
+		panel.append(label, mount);
+		document.body.appendChild(panel);
+		this.panel = panel;
+		void loadYouTubeAPI().then(YT => {
+			if (this.destroyed) return;
+			this.player = new YT.Player(mount, {
+				width: 200, height: 200, videoId: '3pPR6IOV7Rg',
+				playerVars: {autoplay: 1, controls: 1, playsinline: 1, loop: 1, playlist: '3pPR6IOV7Rg'},
+				events: {
+					onReady: () => {
+						this.ready = true;
+						if (this.isPlaying && this === BattleSound.currentBgm()) this.actuallyResume();
+						else this.player?.pauseVideo();
+					},
+					onStateChange: (event: {data: number}) => {
+						if (event.data === 0 && this.isPlaying && this === BattleSound.currentBgm()) {
+							this.player?.seekTo(0, true);
+							this.player?.playVideo();
+						}
+					},
+					onError: () => {
+						label.textContent = 'Video unavailable here. Open the YouTube link to listen.';
+						const link = document.createElement('a');
+						link.href = 'https://www.youtube.com/watch?v=3pPR6IOV7Rg';
+						link.target = '_blank';
+						link.rel = 'noopener noreferrer';
+						link.textContent = 'Open battle music';
+						panel.appendChild(link);
+					},
+				},
+			});
+		}).catch(() => {
+			label.textContent = 'Music unavailable. Open the YouTube link to listen.';
+			const link = document.createElement('a');
+			link.href = 'https://www.youtube.com/watch?v=3pPR6IOV7Rg';
+			link.target = '_blank';
+			link.rel = 'noopener noreferrer';
+			link.textContent = 'Open battle music';
+			panel.appendChild(link);
+		});
+	}
+	override actuallyPause() {
+		this.isActuallyPlaying = false;
+		if (this.ready) this.player?.pauseVideo();
+		if (this.panel) this.panel.style.display = 'none';
+	}
+	override destroy() {
+		this.destroyed = true;
+		this.player?.destroy();
+		this.player = null;
+		this.panel?.remove();
+		this.panel = null;
+		super.destroy();
+	}
+}
+
 export const BattleSound = new class {
 	soundCache: { [url: string]: HTMLAudioElement | undefined } = {};
 
@@ -144,6 +254,12 @@ export const BattleSound = new class {
 		}
 
 		const bgm = new BattleBGM(url, loopstart, loopend);
+		this.bgm.push(bgm);
+		return bgm;
+	}
+	loadYouTubeBgm(replaceBGM?: BattleBGM | null) {
+		if (replaceBGM) replaceBGM.destroy();
+		const bgm = new YouTubeBattleBGM();
 		this.bgm.push(bgm);
 		return bgm;
 	}

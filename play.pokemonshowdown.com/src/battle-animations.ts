@@ -1608,6 +1608,11 @@ export class BattleScene implements BattleSceneStub {
 	setBgm(bgmNum: number) {
 		if (this.bgmNum === bgmNum) return;
 		this.bgmNum = bgmNum;
+		if (this.battle.dex.modid === 'champions') {
+			if (this.bgm?.url !== 'youtube:3pPR6IOV7Rg') this.bgm = BattleSound.loadYouTubeBgm(this.bgm);
+			this.updateBgm();
+			return;
+		}
 
 		switch (bgmNum) {
 		case -1:
@@ -1686,6 +1691,9 @@ export class BattleScene implements BattleSceneStub {
 			this.battle.turn >= 0 && !this.battle.ended && !this.battle.paused
 		);
 		if (nowPlaying) {
+			if (this.battle.dex.modid === 'champions' && this.bgm?.url !== 'youtube:3pPR6IOV7Rg') {
+				this.bgm = BattleSound.loadYouTubeBgm(this.bgm);
+			}
 			if (!this.bgm) this.rollBgm();
 			this.bgm!.resume();
 		} else if (this.bgm) {
