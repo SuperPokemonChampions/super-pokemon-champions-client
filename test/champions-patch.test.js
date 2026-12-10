@@ -24,6 +24,16 @@ describe('Champions client patch', () => {
   search.setType('ability', 'superchampionssingles6v6', {species:'Steelix', item:'Steelixite'});
   assert(search.typedSearch.getBaseResults().some(row => row[0] === 'html' && /Sheer Force/.test(row[1])));
  });
+ it('shows the new item, Paradox abilities, move effects, and timing', () => {
+  const dex = Dex.mod('champions');
+  assert(dex.items.get('masterbelt').exists);
+  assert.equal(dex.items.get('masterbelt').spritenum, dex.items.get('expertbelt').spritenum);
+  assert.equal(dex.species.get('ironbundle').abilities['1'], 'Pressure');
+  assert.equal(dex.species.get('gougingfire').abilities['1'], 'Pressure');
+  assert.equal(dex.moves.get('fakeout').basePower, 60);
+  assert.equal(dex.moves.get('psybeam').basePower, 85);
+  assert.match(dex.moves.get('growl').desc, /\+0\.5/);
+ });
  it('lists legal older-generation moves for Charizard and Calyrex', () => {
   for (const [species, move] of [['charizard', 'dragonrage'], ['calyrex', 'astralbarrage'], ['calyrexshadow', 'astralbarrage']]) {
    const search = new DexSearch('move', 'superchampionssingles6v6', species);

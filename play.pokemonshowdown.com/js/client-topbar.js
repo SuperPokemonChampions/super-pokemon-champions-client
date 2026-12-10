@@ -385,11 +385,13 @@
 			buf += '<p class="effect-volume"><label class="optlabel">Effect volume:</label>' + (muted ? '<em>(muted)</em>' : '<input type="range" min="0" max="100" step="1" name="effectvolume" value="' + this.getEffectVolume() + '" />') + '</p>';
 			buf += '<p class="music-volume"><label class="optlabel">Music volume:</label>' + (muted ? '<em>(muted)</em>' : '<input type="range" min="0" max="100" step="1" name="musicvolume" value="' + this.getMusicVolume() + '" />') + '</p>';
 			buf += '<p class="notif-volume"><label class="optlabel">Notification volume:</label>' + (muted ? '<em>(muted)</em>' : '<input type="range" min="0" max="100" step="1" name="notifvolume" value="' + this.getNotifVolume() + '" />') + '</p>';
+			buf += '<p><label class="checkbox"><input type="checkbox" name="musicmuted"' + (!this.getMusicVolume() ? ' checked' : '') + ' /> Mute Music</label></p>';
 			buf += '<p><label class="checkbox"><input type="checkbox" name="muted"' + (muted ? ' checked' : '') + ' /> Mute sounds</label></p>';
 			this.$el.html(buf).css('min-width', 160);
 		},
 		events: {
 			'change input[name=muted]': 'setMute',
+			'change input[name=musicmuted]': 'setMusicMute',
 			'change input[type=range]': 'updateVolume',
 			'keyup input[type=range]': 'updateVolume',
 			'input input[type=range]': 'updateVolume'
@@ -434,8 +436,15 @@
 			return typeof volume === 'number' ? volume : 50;
 		},
 		setMusicVolume: function (volume) {
+			if (volume) Storage.prefs('musicvolumeBeforeMute', volume);
 			BattleSound.setBgmVolume(volume);
 			Storage.prefs('musicvolume', volume);
+			this.$('input[name=musicmuted]').prop('checked', !volume);
+		},
+		setMusicMute: function (e) {
+			var volume = e.currentTarget.checked ? 0 : (Dex.prefs('musicvolumeBeforeMute') || 50);
+			this.setMusicVolume(volume);
+			this.$('input[name=musicvolume]').val(volume);
 		},
 		getMusicVolume: function () {
 			var volume = Dex.prefs('musicvolume');

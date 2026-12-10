@@ -992,8 +992,10 @@ export class TeamEditor extends preact.Component<{
 				let species = editor.dex.species.get(set.species);
 				if (species.baseSpecies === 'Palafin' && toID(set.ability) === 'zerotohero') species = editor.dex.species.get('Palafin-Hero');
 				if (species.baseSpecies === 'Zygarde' && toID(set.ability) === 'powerconstruct') species = editor.dex.species.get('Zygarde-Complete');
-				return total + (['Slaking', 'Regigigas', 'Archeops'].includes(species.baseSpecies) ? species.bst / 2 : species.bst);
-			}, 0)} / 3050</p>}
+				if (species.baseSpecies === 'Rayquaza' && set.moves.some(move => toID(move) === 'dragonascent')) species = editor.dex.species.get('Rayquaza-Mega');
+				const bst = species.bst - Math.min(species.baseStats.atk, species.baseStats.spa);
+				return total + (['Slaking', 'Regigigas', 'Archeops'].includes(species.baseSpecies) ? bst / 2 : bst);
+			}, 0)} / 2440</p>}
 			<ul class="tabbar">
 				<li><button onClick={this.setTab} value="wizard" class={`button${this.wizard ? ' cur' : ''}`}>
 					Wizard
