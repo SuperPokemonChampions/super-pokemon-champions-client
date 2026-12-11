@@ -1,4 +1,5 @@
 import { Config, PS } from "./client-main";
+import type { Battle } from './battle';
 
 export class BattleBGM {
 	/**
@@ -101,112 +102,102 @@ export class BattleBGM {
 	}
 }
 
-type YouTubePlayer = {
-	playVideo(): void;
-	pauseVideo(): void;
-	seekTo(seconds: number, allowSeekAhead: boolean): void;
-	setVolume(volume: number): void;
-	destroy(): void;
-};
+const CHAMPIONS_TRACKS = [
+	'battle-anime.mp3', 'battle-sinnoh-gym.mp3', 'battle-hoenn-heroes.mp3', 'battle-elite-four.mp3',
+	'battle-johto-victory.mp3', 'battle-johto-trainer.mp3', 'battle-trip.mp3', 'battle-unova-gym.mp3',
+];
 
-let youtubeAPI: Promise<any> | null = null;
-function loadYouTubeAPI(): Promise<any> {
-	const browser = window as any;
-	if (browser.YT?.Player) return Promise.resolve(browser.YT);
-	if (youtubeAPI) return youtubeAPI;
-	youtubeAPI = new Promise((resolve, reject) => {
-		const previous = browser.onYouTubeIframeAPIReady;
-		browser.onYouTubeIframeAPIReady = () => {
-			if (typeof previous === 'function') previous();
-			resolve(browser.YT);
-		};
-		const script = document.createElement('script');
-		script.src = 'https://www.youtube.com/iframe_api';
-		script.onerror = () => reject(new Error('YouTube player could not be loaded'));
-		document.head.appendChild(script);
-	});
-	return youtubeAPI;
+export function championsMusicState(battle: Battle) {
+	const hasActive = battle.sides?.some(side => side?.active.some(pokemon => !!pokemon));
+	const started = battle.turn >= 1 || (battle.turn === 0 && !!hasActive);
+	const danger = !!battle.myPokemon && !!battle.mySide?.active.some(pokemon =>
+		!!pokemon && pokemon.side === battle.mySide && !pokemon.fainted && pokemon.hp > 0 && pokemon.maxhp > 0 && pokemon.hp * 10 <= pokemon.maxhp
+	);
+	return {started, danger};
 }
 
-/** A visible YouTube player, governed by the same active-battle and mute rules as other BGM. */
-export class YouTubeBattleBGM extends BattleBGM {
-	player: YouTubePlayer | null = null;
-	panel: HTMLDivElement | null = null;
-	ready = false;
-	loading = false;
-	destroyed = false;
-	constructor() { super('youtube:3pPR6IOV7Rg', 0, 0); }
-	override actuallyResume() {
-		if (this !== BattleSound.currentBgm() || this.destroyed) return;
-		if (this.panel) this.panel.style.display = '';
-		if (this.player && this.ready) {
-			this.player.setVolume(BattleSound.bgmVolume);
-			if (this.willRewind) this.player.seekTo(0, true);
-			this.willRewind = false;
-			if (!this.isActuallyPlaying) this.player.playVideo();
-			this.isActuallyPlaying = true;
-			return;
+/** Audio-only battle playlist, with an independent critical-health track for this battle. */
+export class ChampionsBattleBGM extends BattleBGM {
+	private music = document.createElement('audio');
+	private critical = document.createElement('audio');
+	private tracks: string[] = [];
+	private lastTrack = '';
+	private danger = false;
+	private destroyed = false;
+	private retryButton: HTMLButtonElement | null = null;
+	constructor() {
+		super('champions:playlist', 0, 0);
+		this.critical.src = '/champions-audio/critical-health.mp3';
+		this.critical.loop = true;
+		this.music.addEventListener('ended', this.nextTrack);
+		this.nextTrack();
+	}
+	private nextTrack = () => {
+		if (this.destroyed) return;
+		if (!this.tracks.length) {
+			this.tracks = CHAMPIONS_TRACKS.slice();
+			for (let i = this.tracks.length - 1; i > 0; i--) {
+				const j = Math.floor(Math.random() * (i + 1));
+				[this.tracks[i], this.tracks[j]] = [this.tracks[j], this.tracks[i]];
+			}
+			if (this.tracks.length > 1 && this.tracks[this.tracks.length - 1] === this.lastTrack) {
+				[this.tracks[0], this.tracks[this.tracks.length - 1]] = [this.tracks[this.tracks.length - 1], this.tracks[0]];
+			}
 		}
-		if (this.loading) return;
-		this.loading = true;
-		const panel = document.createElement('div');
-		panel.className = 'champions-battle-music';
-		panel.style.cssText = 'position:fixed;right:8px;bottom:60px;width:200px;z-index:1000;background:#222;color:white;padding:4px;';
-		const label = document.createElement('div');
-		label.textContent = 'Battle music — press play if needed';
-		const mount = document.createElement('div');
-		panel.append(label, mount);
-		document.body.appendChild(panel);
-		this.panel = panel;
-		void loadYouTubeAPI().then(YT => {
-			if (this.destroyed) return;
-			this.player = new YT.Player(mount, {
-				width: 200, height: 200, videoId: '3pPR6IOV7Rg',
-				playerVars: {autoplay: 1, controls: 1, playsinline: 1, loop: 1, playlist: '3pPR6IOV7Rg'},
-				events: {
-					onReady: () => {
-						this.ready = true;
-						if (this.isPlaying && this === BattleSound.currentBgm()) this.actuallyResume();
-						else this.player?.pauseVideo();
-					},
-					onStateChange: (event: {data: number}) => {
-						if (event.data === 0 && this.isPlaying && this === BattleSound.currentBgm()) {
-							this.player?.seekTo(0, true);
-							this.player?.playVideo();
-						}
-					},
-					onError: () => {
-						label.textContent = 'Video unavailable here. Open the YouTube link to listen.';
-						const link = document.createElement('a');
-						link.href = 'https://www.youtube.com/watch?v=3pPR6IOV7Rg';
-						link.target = '_blank';
-						link.rel = 'noopener noreferrer';
-						link.textContent = 'Open battle music';
-						panel.appendChild(link);
-					},
-				},
-			});
+		this.lastTrack = this.tracks.pop()!;
+		this.music.src = `/champions-audio/${this.lastTrack}`;
+		if (this.isPlaying && !this.danger && this === BattleSound.currentBgm()) this.playAudio(this.music);
+	};
+	private playAudio(audio: HTMLAudioElement) {
+		audio.volume = BattleSound.bgmVolume / 100;
+		void audio.play().then(() => {
+			this.retryButton?.remove();
+			this.retryButton = null;
 		}).catch(() => {
-			label.textContent = 'Music unavailable. Open the YouTube link to listen.';
-			const link = document.createElement('a');
-			link.href = 'https://www.youtube.com/watch?v=3pPR6IOV7Rg';
-			link.target = '_blank';
-			link.rel = 'noopener noreferrer';
-			link.textContent = 'Open battle music';
-			panel.appendChild(link);
+			if (this.destroyed || !this.isPlaying || this !== BattleSound.currentBgm() || audio !== (this.danger ? this.critical : this.music)) return;
+			this.isActuallyPlaying = false;
+			if (this.retryButton) return;
+			const button = document.createElement('button');
+			button.type = 'button';
+			button.textContent = 'Play battle music';
+			button.style.cssText = 'position:fixed;right:8px;bottom:60px;z-index:1000';
+			button.addEventListener('click', () => this.actuallyResume());
+			document.body.appendChild(button);
+			this.retryButton = button;
 		});
 	}
-	override actuallyPause() {
+	setDanger(danger: boolean) {
+		if (this.danger === danger) return;
+		this.danger = danger;
+		this.music.pause();
+		this.critical.pause();
+		if (danger) this.critical.currentTime = 0;
 		this.isActuallyPlaying = false;
-		if (this.ready) this.player?.pauseVideo();
-		if (this.panel) this.panel.style.display = 'none';
+		if (this.isPlaying) this.actuallyResume();
+	}
+	override actuallyResume() {
+		if (this !== BattleSound.currentBgm() || this.destroyed) return;
+		const audio = this.danger ? this.critical : this.music;
+		audio.volume = BattleSound.bgmVolume / 100;
+		if (this.isActuallyPlaying) return;
+		if (this.willRewind) { this.music.currentTime = 0; this.critical.currentTime = 0; }
+		this.willRewind = false;
+		this.isActuallyPlaying = true;
+		this.playAudio(audio);
+	}
+	override actuallyPause() {
+		this.music.pause();
+		this.critical.pause();
+		this.isActuallyPlaying = false;
+		this.retryButton?.remove();
+		this.retryButton = null;
 	}
 	override destroy() {
 		this.destroyed = true;
-		this.player?.destroy();
-		this.player = null;
-		this.panel?.remove();
-		this.panel = null;
+		this.music.removeEventListener('ended', this.nextTrack);
+		this.actuallyPause();
+		this.music.removeAttribute('src');
+		this.critical.removeAttribute('src');
 		super.destroy();
 	}
 }
@@ -257,9 +248,9 @@ export const BattleSound = new class {
 		this.bgm.push(bgm);
 		return bgm;
 	}
-	loadYouTubeBgm(replaceBGM?: BattleBGM | null) {
+	loadChampionsBgm(replaceBGM?: BattleBGM | null) {
 		if (replaceBGM) replaceBGM.destroy();
-		const bgm = new YouTubeBattleBGM();
+		const bgm = new ChampionsBattleBGM();
 		this.bgm.push(bgm);
 		return bgm;
 	}

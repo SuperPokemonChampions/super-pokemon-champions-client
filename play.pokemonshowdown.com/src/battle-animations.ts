@@ -15,7 +15,7 @@ import type { Battle, HPColor, Pokemon, Side, WeatherState } from './battle';
 import type { BattleSceneStub } from './battle-scene-stub';
 import { BattleMoveAnims } from './battle-animations-moves';
 import { BattleLog } from './battle-log';
-import { type BattleBGM, BattleSound } from './battle-sound';
+import { type BattleBGM, BattleSound, ChampionsBattleBGM, championsMusicState } from './battle-sound';
 import { Dex, toID, type ID, type SpriteData } from './battle-dex';
 import { BattleNatures } from './battle-dex-data';
 import { BattleTooltips } from './battle-tooltips';
@@ -1609,7 +1609,7 @@ export class BattleScene implements BattleSceneStub {
 		if (this.bgmNum === bgmNum) return;
 		this.bgmNum = bgmNum;
 		if (this.battle.dex.modid === 'champions') {
-			if (this.bgm?.url !== 'youtube:3pPR6IOV7Rg') this.bgm = BattleSound.loadYouTubeBgm(this.bgm);
+			if (!(this.bgm instanceof ChampionsBattleBGM)) this.bgm = BattleSound.loadChampionsBgm(this.bgm);
 			this.updateBgm();
 			return;
 		}
@@ -1687,14 +1687,20 @@ export class BattleScene implements BattleSceneStub {
 		 * - playing while waiting for players to choose moves (atQueueEnd && !ended)
 		 * - not playing after the game has ended
 		 */
+		const champions = this.battle.dex.modid === 'champions';
+		const musicState = champions ? championsMusicState(this.battle) : null;
 		const nowPlaying = (
-			this.battle.turn >= 0 && !this.battle.ended && !this.battle.paused
+			(champions ? musicState!.started : this.battle.turn >= 0) &&
+			!this.battle.ended && !this.battle.paused
 		);
 		if (nowPlaying) {
-			if (this.battle.dex.modid === 'champions' && this.bgm?.url !== 'youtube:3pPR6IOV7Rg') {
-				this.bgm = BattleSound.loadYouTubeBgm(this.bgm);
+			if (champions && !(this.bgm instanceof ChampionsBattleBGM)) {
+				this.bgm = BattleSound.loadChampionsBgm(this.bgm);
 			}
 			if (!this.bgm) this.rollBgm();
+			if (this.bgm instanceof ChampionsBattleBGM) {
+				this.bgm.setDanger(musicState!.danger);
+			}
 			this.bgm!.resume();
 		} else if (this.bgm) {
 			this.bgm.pause();

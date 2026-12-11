@@ -3919,6 +3919,9 @@ export class Battle {
 			}
 		}
 
+		if (['-damage', '-heal', '-sethp', 'switch', 'drag', 'replace', 'faint', 'turn', 'start'].includes(args[0])) {
+			this.scene.updateBgm();
+		}
 		if (nextLine.startsWith('|start') || args[0] === 'teampreview') {
 			if (this.turn === -1) {
 				this.turn = 0;
