@@ -395,7 +395,13 @@
 			if (i === 'spd' && gen === 1) continue;
 			bst += stats[i];
 		}
-		buf += '<span class="col bstcol"><em>BST<br />' + bst + '</em></span> ';
+		if (this.engine && this.engine.formatid === 'superchampionssingles6v6') {
+			var selectedSet = this.engine.typedSearch && this.engine.typedSearch.set;
+			if (!selectedSet || toID(selectedSet.species) !== id) selectedSet = {ability: pokemon.abilities['0']};
+			buf += '<span class="col bstcol" style="width:75px" title="Original BST / team-cap contribution. Unselected Pokémon use their default ability; selected ability and moves may change it."><em>BST / Team</em><br /><strong>' + bst + ' / ' + championsTeamBST(this.engine.dex, pokemon.name, selectedSet) + '</strong></span> ';
+		} else {
+			buf += '<span class="col bstcol"><em>BST<br />' + bst + '</em></span> ';
+		}
 
 		buf += '</a></li>';
 

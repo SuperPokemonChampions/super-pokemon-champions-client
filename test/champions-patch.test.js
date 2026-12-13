@@ -8,6 +8,36 @@ require('../play.pokemonshowdown.com/js/battle-dex.js');
 vm.runInThisContext(fs.readFileSync(require.resolve('../play.pokemonshowdown.com/js/battle-choices.js'),'utf8'));
 vm.runInThisContext(fs.readFileSync(require.resolve('../play.pokemonshowdown.com/js/battle-dex-search.js'),'utf8'));
 describe('Champions client patch', () => {
+ it('calculates the adjusted BST using selected abilities and moves', () => {
+  const dex = Dex.mod('champions');
+  assert.equal(championsTeamBST(dex, 'Pikachu'), 280);
+  assert.equal(championsTeamBST(dex, 'Palafin', {ability:'Swift Swim'}), 404);
+  assert.equal(championsTeamBST(dex, 'Palafin', {ability:'Zero to Hero'}), 544);
+  assert.equal(championsTeamBST(dex, 'Zygarde', {ability:'Power Construct'}), 617);
+  assert.equal(championsTeamBST(dex, 'Rayquaza', {moves:['Dragon Ascent']}), 600);
+  assert.equal(championsTeamBST(dex, 'Slaking'), 287.5);
+ });
+ it('shows original and adjusted BST in the older Pokémon search', () => {
+  global.jQuery = () => ({});
+  global.BattleLog = {escapeHTML: value => value};
+  vm.runInThisContext(fs.readFileSync(require.resolve('../play.pokemonshowdown.com/js/search.js'),'utf8'));
+  const search = Object.create(BattleSearch.prototype);
+  search.engine = new DexSearch();
+  search.engine.setType('pokemon', 'superchampionssingles6v6', {species:'Palafin', ability:'Zero to Hero', moves:[]});
+  const row = search.renderPokemonRow(search.engine.dex.species.get('palafin'), 0, 0, '', '');
+  assert.match(row, /BST \/ Team/);
+  assert.match(row, /457 \/ 544/);
+  search.engine.setType('pokemon', 'superchampionssingles6v6', {species:'Pikachu', ability:'Static', moves:[]});
+  const candidate = search.renderPokemonRow(search.engine.dex.species.get('palafin'), 0, 0, '', '');
+  assert.match(candidate, /457 \/ 544/);
+ });
+ it('describes Ancient Power consistently with its battle effect', () => {
+  const move = Dex.mod('champions').moves.get('ancientpower');
+  assert.match(move.shortDesc, /10%/);
+  assert.match(move.shortDesc, /by 2/);
+  assert.match(move.desc, /10% chance/);
+  assert.match(move.desc, /by 2 stages/);
+ });
  it('shows the December move, item, and Mega Steelix data', () => {
   const dex = Dex.mod('champions');
   for (const [id, accuracy] of [['darkvoid',90],['grasswhistle',90],['hypnosis',90],['lovelykiss',90],['sleeppowder',90],['sing',90],['spore',95],['yawn',95]]) {

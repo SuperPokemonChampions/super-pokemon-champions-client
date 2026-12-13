@@ -8,7 +8,7 @@
  */
 
 import preact from "../js/lib/preact";
-import { Dex, toID, type ID } from "./battle-dex";
+import { Dex, toID, type ID, championsTeamBST } from "./battle-dex";
 import type { DexSearch, SearchRow, SearchType } from "./battle-dex-search";
 import { Config } from "./client-main";
 
@@ -132,7 +132,10 @@ export class PSSearchResults extends preact.Component<{
 				{search.dex.gen >= 2 && <span class="col statcol"><em>SpD</em><br />{stats.spd}</span>}
 				{search.dex.gen < 2 && <span class="col statcol"><em>Spc</em><br />{stats.spa}</span>}
 				<span class="col statcol"><em>Spe</em><br />{stats.spe}</span>
-				<span class="col bstcol"><em>BST<br />{bst}</em></span>
+				{search.formatid === 'superchampionssingles6v6' ? <span class="col bstcol" style="width: 75px" title="Original BST / team-cap contribution. Uses the default ability for unselected Pokémon; the chosen ability or moves may change it.">
+					<em>BST / Team</em><br /><strong>{bst} / {championsTeamBST(search.dex, pokemon.name,
+						toID(search.typedSearch?.set?.species) === pokemon.id ? search.typedSearch?.set : {ability: pokemon.abilities['0']})}</strong>
+				</span> : <span class="col bstcol"><em>BST<br />{bst}</em></span>}
 			</a>
 		</li>;
 	}

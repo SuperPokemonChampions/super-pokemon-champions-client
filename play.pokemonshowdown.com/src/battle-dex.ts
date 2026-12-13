@@ -86,6 +86,18 @@ export function toUserid(text: any) {
 	return toID(text);
 }
 
+/** Singles 6v6 contribution, including the selected ability and move exceptions. */
+export function championsTeamBST(dex: ModdedDex, speciesName: string, set?: {ability?: string, moves?: readonly string[]} | null) {
+	let species = dex.species.get(speciesName);
+	if (!species.exists) return 0;
+	const baseSpecies = species.baseSpecies;
+	if (baseSpecies === 'Palafin' && toID(set?.ability) === 'zerotohero') species = dex.species.get('Palafin-Hero');
+	if (baseSpecies === 'Zygarde' && toID(set?.ability) === 'powerconstruct') species = dex.species.get('Zygarde-Complete');
+	if (baseSpecies === 'Rayquaza' && set?.moves?.some(move => toID(move) === 'dragonascent')) species = dex.species.get('Rayquaza-Mega');
+	const bst = species.bst - Math.min(species.baseStats.atk, species.baseStats.spa);
+	return ['Slaking', 'Regigigas', 'Archeops'].includes(baseSpecies) ? bst / 2 : bst;
+}
+
 type Comparable = number | string | boolean | Comparable[] | { reverse: Comparable };
 export const PSUtils = new class {
 	/**
@@ -1184,4 +1196,5 @@ if (typeof require === 'function') {
 	// in Node
 	global.Dex = Dex;
 	global.toID = toID;
+	global.championsTeamBST = championsTeamBST;
 }

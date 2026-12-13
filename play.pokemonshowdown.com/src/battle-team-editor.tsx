@@ -8,7 +8,7 @@
 
 import preact from "../js/lib/preact";
 import { type Team, Config, PS } from "./client-main";
-import { Dex, type ModdedDex, toID, type ID, PSUtils } from "./battle-dex";
+import { Dex, type ModdedDex, toID, type ID, PSUtils, championsTeamBST } from "./battle-dex";
 import { Teams } from './battle-teams';
 import { DexSearch, type SearchRow, type SearchType } from "./battle-dex-search";
 import { PSSearchResults } from "./battle-searchresults";
@@ -988,14 +988,8 @@ export class TeamEditor extends preact.Component<{
 		}
 
 		return <div class="teameditor">
-			{editor.format === 'superchampionssingles6v6' && <p class="team-totals">Team BST: {editor.sets.reduce((total, set) => {
-				let species = editor.dex.species.get(set.species);
-				if (species.baseSpecies === 'Palafin' && toID(set.ability) === 'zerotohero') species = editor.dex.species.get('Palafin-Hero');
-				if (species.baseSpecies === 'Zygarde' && toID(set.ability) === 'powerconstruct') species = editor.dex.species.get('Zygarde-Complete');
-				if (species.baseSpecies === 'Rayquaza' && set.moves.some(move => toID(move) === 'dragonascent')) species = editor.dex.species.get('Rayquaza-Mega');
-				const bst = species.bst - Math.min(species.baseStats.atk, species.baseStats.spa);
-				return total + (['Slaking', 'Regigigas', 'Archeops'].includes(species.baseSpecies) ? bst / 2 : bst);
-			}, 0)} / 2440</p>}
+			{editor.format === 'superchampionssingles6v6' && <p class="team-totals">Team BST: {editor.sets.reduce((total, set) =>
+				total + championsTeamBST(editor.dex, set.species, set), 0)} / 2600</p>}
 			<ul class="tabbar">
 				<li><button onClick={this.setTab} value="wizard" class={`button${this.wizard ? ' cur' : ''}`}>
 					Wizard
@@ -1995,6 +1989,7 @@ class TeamWizard extends preact.Component<{
 							<span class="sprite" style={sprite}><span class="sprite-inner">
 								<strong class="label">Pokemon</strong> {}
 								{set.species}
+								{editor.format === 'superchampionssingles6v6' && species.exists && <small><br />BST {species.bst} / Team {championsTeamBST(editor.dex, set.species, set)}</small>}
 							</span></span>
 						</button>
 					</div></td>

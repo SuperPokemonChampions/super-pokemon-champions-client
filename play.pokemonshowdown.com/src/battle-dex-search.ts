@@ -33,6 +33,7 @@ declare const BattleTeambuilderTable: any;
  */
 export class DexSearch {
 	query = '';
+	formatid = '' as ID;
 
 	/**
 	 * Dex for the mod/generation to search.
@@ -122,6 +123,7 @@ export class DexSearch {
 	}
 
 	setType(searchType: SearchType | '', format = '' as ID, speciesOrSet: ID | Dex.PokemonSet = '' as ID) {
+		this.formatid = toID(format);
 		// invalidate caches
 		this.results = null;
 
