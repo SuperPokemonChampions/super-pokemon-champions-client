@@ -1989,7 +1989,6 @@ class TeamWizard extends preact.Component<{
 							<span class="sprite" style={sprite}><span class="sprite-inner">
 								<strong class="label">Pokemon</strong> {}
 								{set.species}
-								{editor.format === 'superchampionssingles6v6' && species.exists && <small><br />BST {species.bst} / Team {championsTeamBST(editor.dex, set.species, set)}</small>}
 							</span></span>
 						</button>
 					</div></td>

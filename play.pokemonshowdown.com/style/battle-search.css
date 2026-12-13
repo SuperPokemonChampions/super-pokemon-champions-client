@@ -148,6 +148,28 @@
 .dexlist .bstcol {
 	padding-left: 2px;
 }
+.dexlist .champions-bst-row > a {
+	display: flex;
+}
+.dexlist .champions-bst-row .col {
+	float: none;
+	flex-shrink: 1;
+	min-width: 0;
+	overflow: hidden;
+}
+.dexlist .champions-bst-row .pokemonnamecol {
+	min-width: 60px;
+	text-overflow: ellipsis;
+}
+.dexlist .champions-bst-row .numcol,
+.dexlist .champions-bst-row .iconcol {
+	flex-shrink: 0;
+}
+.dexlist .champions-bst-row .champions-bstcol {
+	flex: 0 0 62px;
+	margin-left: auto;
+	white-space: nowrap;
+}
 .dexlist .labelcol em,
 .dexlist .widelabelcol em,
 .dexlist .pplabelcol em,

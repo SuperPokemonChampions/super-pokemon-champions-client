@@ -1346,9 +1346,6 @@
 			buf += '<div class="setmenu"><button name="copySet"><i class="fa fa-files-o"></i>Copy</button> <button name="importSet"><i class="fa fa-upload"></i>Import/Export</button> <button name="moveSet"><i class="fa fa-arrows"></i>Move</button> <button name="deleteSet"><i class="fa fa-trash"></i>Delete</button></div>';
 			buf += '<div class="setchart-nickname">';
 			buf += '<label>Nickname</label><input type="text" name="nickname" class="textbox" value="' + BattleLog.escapeHTML(set.name || '') + '" placeholder="' + BattleLog.escapeHTML(species.baseSpecies) + '" />';
-			if (baseFormat === 'superchampionssingles6v6' && species.exists) {
-				buf += ' <small class="champions-bst" title="Original BST / contribution to the team cap">BST ' + species.bst + ' / Team ' + championsTeamBST(this.curTeam.dex, set.species, set) + '</small>';
-			}
 			buf += '</div>';
 			buf += '<div class="setchart" style="' + Dex.getTeambuilderSprite(set, this.curTeam.dex) + ';">';
 
@@ -3515,10 +3512,6 @@
 					this.$('button.setstats').focus();
 				}
 				break;
-			}
-			if (this.curTeam.format === 'superchampionssingles6v6' && this.curSet && this.curSet.species) {
-				var selectedSpecies = this.curTeam.dex.species.get(this.curSet.species);
-				this.$('.champions-bst').text('BST ' + selectedSpecies.bst + ' / Team ' + championsTeamBST(this.curTeam.dex, this.curSet.species, this.curSet));
 			}
 			this.save();
 		},

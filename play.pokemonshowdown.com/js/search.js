@@ -298,7 +298,8 @@
 		if (!pokemon) return '<li class="result">Unrecognized pokemon</li>';
 		var id = toID(pokemon.name);
 		if (Search.urlRoot) attrs += ' href="' + Search.urlRoot + 'pokemon/' + id + '" data-target="push"';
-		var buf = '<li class="result"><a' + attrs + ' data-entry="pokemon|' + BattleLog.escapeHTML(pokemon.name) + '">';
+		var championsBST = this.engine && this.engine.formatid === 'superchampionssingles6v6';
+		var buf = '<li class="result' + (championsBST ? ' champions-bst-row' : '') + '"><a' + attrs + ' data-entry="pokemon|' + BattleLog.escapeHTML(pokemon.name) + '">';
 
 		// number
 		var tier = this.engine ? this.engine.getTier(pokemon) : pokemon.num;
@@ -395,10 +396,10 @@
 			if (i === 'spd' && gen === 1) continue;
 			bst += stats[i];
 		}
-		if (this.engine && this.engine.formatid === 'superchampionssingles6v6') {
+		if (championsBST) {
 			var selectedSet = this.engine.typedSearch && this.engine.typedSearch.set;
 			if (!selectedSet || toID(selectedSet.species) !== id) selectedSet = {ability: pokemon.abilities['0']};
-			buf += '<span class="col bstcol" style="width:75px" title="Original BST / team-cap contribution. Unselected Pokémon use their default ability; selected ability and moves may change it."><em>BST / Team</em><br /><strong>' + bst + ' / ' + championsTeamBST(this.engine.dex, pokemon.name, selectedSet) + '</strong></span> ';
+			buf += '<span class="col bstcol champions-bstcol" title="Original BST / adjusted team BST. Unselected Pokémon use their default ability; selected ability and moves may change it."><em>BST</em><br /><strong>' + bst + '/' + championsTeamBST(this.engine.dex, pokemon.name, selectedSet) + '</strong></span> ';
 		} else {
 			buf += '<span class="col bstcol"><em>BST<br />' + bst + '</em></span> ';
 		}

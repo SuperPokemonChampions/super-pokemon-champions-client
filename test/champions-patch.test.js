@@ -25,11 +25,13 @@ describe('Champions client patch', () => {
   search.engine = new DexSearch();
   search.engine.setType('pokemon', 'superchampionssingles6v6', {species:'Palafin', ability:'Zero to Hero', moves:[]});
   const row = search.renderPokemonRow(search.engine.dex.species.get('palafin'), 0, 0, '', '');
-  assert.match(row, /BST \/ Team/);
-  assert.match(row, /457 \/ 544/);
+  assert.match(row, /champions-bstcol/);
+  assert.match(row, /457\/544/);
   search.engine.setType('pokemon', 'superchampionssingles6v6', {species:'Pikachu', ability:'Static', moves:[]});
   const candidate = search.renderPokemonRow(search.engine.dex.species.get('palafin'), 0, 0, '', '');
-  assert.match(candidate, /457 \/ 544/);
+  assert.match(candidate, /457\/544/);
+  const charizard = search.renderPokemonRow(search.engine.dex.species.get('charizard'), 0, 0, '', '');
+  assert.match(charizard, /534\/450/);
  });
  it('describes Ancient Power consistently with its battle effect', () => {
   const move = Dex.mod('champions').moves.get('ancientpower');

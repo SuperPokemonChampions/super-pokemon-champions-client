@@ -152,6 +152,28 @@
 .utilichart .bstcol {
 	padding-left: 2px;
 }
+.utilichart .champions-bst-row > a {
+	display: flex;
+}
+.utilichart .champions-bst-row .col {
+	float: none;
+	flex-shrink: 1;
+	min-width: 0;
+	overflow: hidden;
+}
+.utilichart .champions-bst-row .pokemonnamecol {
+	min-width: 60px;
+	text-overflow: ellipsis;
+}
+.utilichart .champions-bst-row .numcol,
+.utilichart .champions-bst-row .iconcol {
+	flex-shrink: 0;
+}
+.utilichart .champions-bst-row .champions-bstcol {
+	flex: 0 0 62px;
+	margin-left: auto;
+	white-space: nowrap;
+}
 .utilichart .labelcol em,
 .utilichart .widelabelcol em,
 .utilichart .pplabelcol em,

@@ -85,7 +85,7 @@ export class PSSearchResults extends preact.Component<{
 			</a></li>;
 		}
 
-		return <li class="result">
+		return <li class={`result${search.formatid === 'superchampionssingles6v6' ? ' champions-bst-row' : ''}`}>
 			<a
 				href={`${this.URL_ROOT}pokemon/${id}`} class={id === this.speciesId ? 'cur' : ''}
 				data-target="push" data-entry={`pokemon|${pokemon.name}`}
@@ -132,8 +132,8 @@ export class PSSearchResults extends preact.Component<{
 				{search.dex.gen >= 2 && <span class="col statcol"><em>SpD</em><br />{stats.spd}</span>}
 				{search.dex.gen < 2 && <span class="col statcol"><em>Spc</em><br />{stats.spa}</span>}
 				<span class="col statcol"><em>Spe</em><br />{stats.spe}</span>
-				{search.formatid === 'superchampionssingles6v6' ? <span class="col bstcol" style="width: 75px" title="Original BST / team-cap contribution. Uses the default ability for unselected Pokémon; the chosen ability or moves may change it.">
-					<em>BST / Team</em><br /><strong>{bst} / {championsTeamBST(search.dex, pokemon.name,
+				{search.formatid === 'superchampionssingles6v6' ? <span class="col bstcol champions-bstcol" title="Original BST / adjusted team BST. Uses the default ability for unselected Pokémon; the chosen ability or moves may change it.">
+					<em>BST</em><br /><strong>{bst}/{championsTeamBST(search.dex, pokemon.name,
 						toID(search.typedSearch?.set?.species) === pokemon.id ? search.typedSearch?.set : {ability: pokemon.abilities['0']})}</strong>
 				</span> : <span class="col bstcol"><em>BST<br />{bst}</em></span>}
 			</a>
