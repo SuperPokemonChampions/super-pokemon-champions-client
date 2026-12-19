@@ -1060,6 +1060,7 @@ export interface ServerPokemon extends PokemonDetails, PokemonHealth {
 	ability?: string;
 	/** currently an ID, will revise to name */
 	item: string;
+	item2?: string;
 	/** currently an ID, will revise to name */
 	pokeball: string;
 	/** always the Tera Type of the Pokemon, regardless of whether it is terastallized or not */

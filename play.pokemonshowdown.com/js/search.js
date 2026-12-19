@@ -481,6 +481,10 @@
 		if (!attrs) attrs = '';
 		if (!item) return '<li class="result">Unrecognized item</li>';
 		var id = toID(item.name);
+		if (this.engine && (this.engine.formatid || '').includes('superchampions') &&
+			['cheriberry', 'chestoberry', 'pechaberry', 'rawstberry', 'aspearberry', 'persimberry', 'sitrusberry', 'focusband', 'brightpowder', 'laxincense', 'berserkgene', 'masterbelt', 'shinepowder', 'standardite'].includes(id)) {
+			errorMessage = '<span class="col itemdesccol">Item slot 2 only</span>';
+		}
 		if (Search.urlRoot) attrs += ' href="' + Search.urlRoot + 'items/' + id + '" data-target="push"';
 		var buf = '<li class="result"><a' + attrs + ' data-entry="item|' + BattleLog.escapeHTML(item.name) + '">';
 

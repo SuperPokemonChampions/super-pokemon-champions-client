@@ -8,6 +8,49 @@ require('../play.pokemonshowdown.com/js/battle-dex.js');
 vm.runInThisContext(fs.readFileSync(require.resolve('../play.pokemonshowdown.com/js/battle-choices.js'),'utf8'));
 vm.runInThisContext(fs.readFileSync(require.resolve('../play.pokemonshowdown.com/js/battle-dex-search.js'),'utf8'));
 describe('Champions client patch', () => {
+ it('shows the requested move updates from the Champions server data', () => {
+  const dex = Dex.mod('champions');
+  assert.equal(dex.moves.get('refresh').pp, 8);
+  assert.match(dex.moves.get('refresh').desc, /30%/);
+  assert.equal(dex.moves.get('gust').accuracy, true);
+  assert.match(dex.moves.get('gust').desc, /stat changes/);
+  assert.equal(dex.moves.get('submission').basePower, 110);
+  assert.equal(dex.moves.get('twister').basePower, 60);
+  for (const id of ['ancientpower', 'ominouswind', 'silverwind']) assert.match(dex.moves.get(id).desc, /blocked or missed/);
+ });
+ it('preserves the second item through legacy team storage and text export', () => {
+  global.Config = {routes: {client: 'localhost'}};
+  global.BattleStatNames = {hp: 'HP', atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe'};
+  global.$ = {trim: value => value.trim()};
+  const source = fs.readFileSync(require.resolve('../play.pokemonshowdown.com/js/storage.js'), 'utf8')
+   .replace(/Storage\.initialize\(\);\s*$/, '').replace(/if \(!Storage\.bg\.id\) \{\s*Storage\.bg\.load\(\);\s*\}/, '');
+  vm.runInThisContext(source);
+  const original = [{species: 'Mew', name: 'Mew', item: 'Leftovers', item2: 'Sitrus Berry', ability: 'Synchronize', moves: ['Splash'], evs: {}}];
+  const packed = Storage.packTeam(original);
+  assert.equal(toID(Storage.unpackTeam(packed)[0].item2), 'sitrusberry');
+  assert.equal(toID(Storage.fastUnpackTeam(packed)[0].item2), 'sitrusberry');
+  assert.equal(toID(Storage.importTeam(Storage.exportTeam(original))[0].item2), 'sitrusberry');
+ });
+ it('shows the slot 2 selection in the Super Champions team editor', () => {
+  global.Room = {extend: value => value};
+  global.Popup = {extend: value => value};
+  global.jQuery = () => ({});
+  global.BattleLog = {escapeHTML: value => String(value || '')};
+  vm.runInThisContext(fs.readFileSync(require.resolve('../play.pokemonshowdown.com/js/client-teambuilder.js'), 'utf8'));
+  const room = Object.create(TeambuilderRoom);
+  room.curTeam = {format: 'superchampionssingles6v6', gen: 9, dex: Dex.mod('champions')};
+  room.getStat = () => 100;
+  const html = room.renderSet({species: 'Mew', item: 'Leftovers', item2: 'Sitrus Berry', ability: 'Synchronize', moves: [], evs: {}, nature: 'Hardy'}, 0);
+  assert.match(html, /name="item2"/);
+  assert.match(html, /value="Sitrus Berry" selected/);
+  assert.match(html, /value="Standardite"/);
+  room.curSet = {species: 'Mew', moves: []};
+  let saved = false;
+  room.save = () => { saved = true; };
+  room.secondItemChange({currentTarget: {value: 'Standardite'}});
+  assert.equal(room.curSet.item2, 'Standardite');
+  assert(saved);
+ });
  it('calculates the adjusted BST using selected abilities and moves', () => {
   const dex = Dex.mod('champions');
   assert.equal(championsTeamBST(dex, 'Pikachu'), 280);
@@ -32,6 +75,8 @@ describe('Champions client patch', () => {
   assert.match(candidate, /457\/544/);
   const charizard = search.renderPokemonRow(search.engine.dex.species.get('charizard'), 0, 0, '', '');
   assert.match(charizard, /534\/450/);
+  const itemRow = search.renderItemRow(search.engine.dex.items.get('sitrusberry'), 0, 0, '', '');
+  assert.match(itemRow, /Item slot 2 only/);
  });
  it('describes Ancient Power consistently with its battle effect', () => {
   const move = Dex.mod('champions').moves.get('ancientpower');

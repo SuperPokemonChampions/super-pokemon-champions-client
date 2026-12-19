@@ -13,6 +13,7 @@ export declare namespace Teams {
 		species: string;
 		/** Defaults to no item */
 		item?: string;
+		item2?: string;
 		/** Defaults to no ability (error in Gen 3+) */
 		ability?: string;
 		moves: string[];
@@ -115,13 +116,14 @@ export const Teams = new class {
 			// happiness
 			buf += `|${set.happiness !== undefined && set.happiness !== 255 ? set.happiness : ''}`;
 
-			if (set.pokeball || set.hpType || set.gigantamax ||
+			if (set.item2 || set.pokeball || set.hpType || set.gigantamax ||
 				(set.dynamaxLevel !== undefined && set.dynamaxLevel !== 10) || set.teraType) {
 				buf += `,${set.hpType || ''}`;
 				buf += `,${this.packName(set.pokeball || '')}`;
 				buf += `,${set.gigantamax ? 'G' : ''}`;
 				buf += `,${set.dynamaxLevel !== undefined && set.dynamaxLevel !== 10 ? set.dynamaxLevel : ''}`;
 				buf += `,${set.teraType || ''}`;
+				if (set.item2) buf += `,${this.packName(set.item2)}`;
 			}
 		}
 
@@ -247,9 +249,9 @@ export const Teams = new class {
 			j = buf.indexOf(']', i);
 			let misc;
 			if (j < 0) {
-				if (i < buf.length) misc = buf.substring(i).split(',', 6);
+				if (i < buf.length) misc = buf.substring(i).split(',', 7);
 			} else {
-				if (i !== j) misc = buf.substring(i, j).split(',', 6);
+				if (i !== j) misc = buf.substring(i, j).split(',', 7);
 			}
 			if (misc) {
 				set.happiness = (misc[0] ? Number(misc[0]) : undefined);
@@ -258,6 +260,7 @@ export const Teams = new class {
 				set.gigantamax = !!misc[3] || undefined;
 				set.dynamaxLevel = (misc[4] ? Number(misc[4]) : undefined);
 				set.teraType = misc[5] || undefined;
+				set.item2 = misc[6] ? Dex.items.get(misc[6]).name : undefined;
 			}
 			i = j + 1;
 			if (j < 0 || i <= lastI) break;
@@ -318,6 +321,7 @@ export const Teams = new class {
 			text += `Ability: ${set.ability}\n`;
 		}
 
+		if (set.item2) text += `Item 2: ${set.item2}\n`;
 		if (newFormat) {
 			if (set.moves) {
 				for (let move of set.moves) {
@@ -458,6 +462,8 @@ export const Teams = new class {
 					set.name = '';
 				}
 			}
+		} else if (line.startsWith('Item 2: ')) {
+			set.item2 = line.slice(8).trim();
 		} else if (line.startsWith('Trait: ')) {
 			set.ability = line.slice(7);
 		} else if (line.startsWith('Ability: ')) {

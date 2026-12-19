@@ -953,6 +953,9 @@ export class BattleTooltips {
 			if (serverPokemon.item) item = this.battle.dex.items.get(serverPokemon.item).name;
 			if (itemEffect) itemEffect = ' (' + itemEffect + ')';
 			if (item) itemText = '<small>Item:</small> ' + item + itemEffect;
+			if (serverPokemon.item2) {
+				itemText += (itemText ? '<br />' : '') + '<small>Item 2:</small> ' + BattleLog.escapeHTML(this.battle.dex.items.get(serverPokemon.item2).name);
+			}
 		} else if (clientPokemon) {
 			let item = '';
 			let itemEffect = clientPokemon.itemEffect || '';

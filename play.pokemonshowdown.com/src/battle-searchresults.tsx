@@ -175,6 +175,10 @@ export class PSSearchResults extends preact.Component<{
 		const search = this.props.search;
 		const item = search.dex.items.get(id);
 		if (!item) return <li class="result">Unrecognized item</li>;
+		if ((search.formatid || '').includes('superchampions') &&
+			['cheriberry', 'chestoberry', 'pechaberry', 'rawstberry', 'aspearberry', 'persimberry', 'sitrusberry', 'focusband', 'brightpowder', 'laxincense', 'berserkgene', 'masterbelt', 'shinepowder', 'standardite'].includes(id)) {
+			errorMessage = <span class="col itemdesccol">Item slot 2 only</span>;
+		}
 
 		return <li class="result"><a
 			href={`${this.URL_ROOT}items/${id}`} class={id === this.itemId ? 'cur' : ''}

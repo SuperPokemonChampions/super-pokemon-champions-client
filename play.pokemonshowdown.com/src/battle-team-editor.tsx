@@ -18,6 +18,8 @@ import { PSModel } from "./client-core";
 import { Net } from "./client-connection";
 import { PSIcon } from "./panels";
 
+const CHAMPIONS_SECOND_ITEMS = ['Cheri Berry', 'Chesto Berry', 'Pecha Berry', 'Rawst Berry', 'Aspear Berry', 'Persim Berry', 'Sitrus Berry', 'Focus Band', 'Bright Powder', 'Lax Incense', 'Berserk Gene', 'Master Belt', 'Shine Powder', 'Standardite'];
+
 type SelectionType = 'pokemon' | 'ability' | 'item' | 'move' | 'stats' | 'details';
 
 type SampleSets = {
@@ -2058,6 +2060,13 @@ class TeamWizard extends preact.Component<{
 								{set.item || <em>(no item)</em>}
 							</>}
 						</button>
+						{editor.format.includes('superchampions') && <label>Item 2 <select value={set.item2 || ''} onChange={ev => {
+							set.item2 = (ev.currentTarget as HTMLSelectElement).value;
+							this.handleSetChange();
+						}}>
+							<option value="">(no item)</option>
+							{CHAMPIONS_SECOND_ITEMS.map(item => <option value={item}>{item}</option>)}
+						</select></label>}
 					</div></td>
 				</tr>
 			</table>

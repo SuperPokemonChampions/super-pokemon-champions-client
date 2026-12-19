@@ -2,6 +2,7 @@
 
 	// this is a useful global
 	var teams;
+	var championsSecondItems = ['Cheri Berry', 'Chesto Berry', 'Pecha Berry', 'Rawst Berry', 'Aspear Berry', 'Persim Berry', 'Sitrus Berry', 'Focus Band', 'Bright Powder', 'Lax Incense', 'Berserk Gene', 'Master Belt', 'Shine Powder', 'Standardite'];
 
 	exports.TeambuilderRoom = exports.Room.extend({
 		type: 'teambuilder',
@@ -56,6 +57,7 @@
 			'change input.teamnameedit': 'teamNameChange',
 			'click button.formatselect': 'selectFormat',
 			'change input[name=nickname]': 'nicknameChange',
+			'change select[name=item2]': 'secondItemChange',
 
 			// misc
 			'click input[name=teamprivacy]': 'privacyChange',
@@ -1419,6 +1421,13 @@
 
 			buf += '<div class="setrow">';
 			if (this.curTeam.gen > 1 && !isLetsGo) buf += '<div class="setcell setcell-item"><label>Item</label><input type="text" name="item" class="textbox chartinput" value="' + BattleLog.escapeHTML(set.item) + '" autocomplete="off" /></div>';
+			if ((this.curTeam.format || '').includes('superchampions')) {
+				buf += '<div class="setcell setcell-item"><label>Item 2</label><select name="item2" class="textbox"><option value="">(no item)</option>';
+				for (var secondItem of championsSecondItems) {
+					buf += '<option value="' + BattleLog.escapeHTML(secondItem) + '"' + (toID(set.item2) === toID(secondItem) ? ' selected' : '') + '>' + BattleLog.escapeHTML(secondItem) + '</option>';
+				}
+				buf += '</select></div>';
+			}
 			if (this.curTeam.gen > 2 && !isLetsGo) buf += '<div class="setcell setcell-ability"><label>Ability</label><input type="text" name="ability" class="textbox chartinput" value="' + BattleLog.escapeHTML(set.ability) + '" autocomplete="off" /></div>';
 			buf += '</div></div>';
 
@@ -3172,6 +3181,11 @@
 			move4: 'move',
 			stats: 'stats',
 			details: 'details'
+		},
+		secondItemChange: function (e) {
+			if (!this.curSet) return;
+			this.curSet.item2 = e.currentTarget.value;
+			this.save();
 		},
 		chartClick: function (e) {
 			if (this.search.addFilter(e.currentTarget)) {
