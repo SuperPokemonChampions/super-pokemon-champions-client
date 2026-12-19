@@ -639,6 +639,13 @@ you can't delete it by pressing Backspace */
 .set-item .itemicon {
 	float: right;
 }
+.set-item2-label {
+	display: block;
+}
+.set-item2-label select {
+	box-sizing: border-box;
+	max-width: 100%;
+}
 .set-button .set-moves .button {
 	line-height: 18px;
 }

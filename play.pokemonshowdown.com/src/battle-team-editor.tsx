@@ -2060,7 +2060,7 @@ class TeamWizard extends preact.Component<{
 								{set.item || <em>(no item)</em>}
 							</>}
 						</button>
-						{editor.format.includes('superchampions') && <label>Item 2 <select value={set.item2 || ''} onChange={ev => {
+						{editor.format.includes('superchampions') && <label class="set-item2-label">Item 2 <select value={set.item2 || ''} onChange={ev => {
 							set.item2 = (ev.currentTarget as HTMLSelectElement).value;
 							this.handleSetChange();
 						}}>

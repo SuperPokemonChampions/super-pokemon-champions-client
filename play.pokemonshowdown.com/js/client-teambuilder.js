@@ -57,6 +57,7 @@
 			'change input.teamnameedit': 'teamNameChange',
 			'click button.formatselect': 'selectFormat',
 			'change input[name=nickname]': 'nicknameChange',
+			'input select[name=item2]': 'secondItemChange',
 			'change select[name=item2]': 'secondItemChange',
 
 			// misc
@@ -1349,7 +1350,7 @@
 			buf += '<div class="setchart-nickname">';
 			buf += '<label>Nickname</label><input type="text" name="nickname" class="textbox" value="' + BattleLog.escapeHTML(set.name || '') + '" placeholder="' + BattleLog.escapeHTML(species.baseSpecies) + '" />';
 			buf += '</div>';
-			buf += '<div class="setchart" style="' + Dex.getTeambuilderSprite(set, this.curTeam.dex) + ';">';
+			buf += '<div class="setchart' + (isSuperChampions ? ' setchart-champions' : '') + '" style="' + Dex.getTeambuilderSprite(set, this.curTeam.dex) + ';">';
 
 			// icon
 			buf += '<div class="setcol setcol-icon">';
@@ -1421,15 +1422,16 @@
 
 			buf += '<div class="setrow">';
 			if (this.curTeam.gen > 1 && !isLetsGo) buf += '<div class="setcell setcell-item"><label>Item</label><input type="text" name="item" class="textbox chartinput" value="' + BattleLog.escapeHTML(set.item) + '" autocomplete="off" /></div>';
+			if (this.curTeam.gen > 2 && !isLetsGo) buf += '<div class="setcell setcell-ability"><label>Ability</label><input type="text" name="ability" class="textbox chartinput" value="' + BattleLog.escapeHTML(set.ability) + '" autocomplete="off" /></div>';
+			buf += '</div>';
 			if ((this.curTeam.format || '').includes('superchampions')) {
-				buf += '<div class="setcell setcell-item"><label>Item 2</label><select name="item2" class="textbox"><option value="">(no item)</option>';
+				buf += '<div class="setrow-item2"><label>Item 2</label><select aria-label="Item 2" name="item2" class="textbox"><option value="">(no item)</option>';
 				for (var secondItem of championsSecondItems) {
 					buf += '<option value="' + BattleLog.escapeHTML(secondItem) + '"' + (toID(set.item2) === toID(secondItem) ? ' selected' : '') + '>' + BattleLog.escapeHTML(secondItem) + '</option>';
 				}
 				buf += '</select></div>';
 			}
-			if (this.curTeam.gen > 2 && !isLetsGo) buf += '<div class="setcell setcell-ability"><label>Ability</label><input type="text" name="ability" class="textbox chartinput" value="' + BattleLog.escapeHTML(set.ability) + '" autocomplete="off" /></div>';
-			buf += '</div></div>';
+			buf += '</div>';
 
 			// moves
 			if (!set.moves) set.moves = [];
@@ -3183,8 +3185,15 @@
 			details: 'details'
 		},
 		secondItemChange: function (e) {
-			if (!this.curSet) return;
-			this.curSet.item2 = e.currentTarget.value;
+			var row = e.currentTarget.closest('li[value]');
+			var set = row ? this.curSetList && this.curSetList[Number(row.getAttribute('value'))] : this.curSet;
+			if (!set || set.item2 === e.currentTarget.value) return;
+			set.item2 = e.currentTarget.value;
+			if (this.curTeam && this.curSetList) {
+				this.curTeam.team = Storage.packTeam(this.curSetList);
+				this.curTeam.iconCache = '!';
+				Storage.activeSetList = this.curSetList;
+			}
 			this.save();
 		},
 		chartClick: function (e) {

@@ -2427,6 +2427,22 @@ p.or:after {
 .setcol-details {
 	width: 234px;
 }
+.setchart-champions {
+	height: 170px;
+}
+.setchart-champions .setcol {
+	height: 170px;
+}
+.setrow-item2 {
+	clear: both;
+	padding-top: 2px;
+}
+.setrow-item2 select {
+	box-sizing: border-box;
+	width: 230px;
+	height: 22px;
+	margin: 2px 0 1px 1px;
+}
 .setcell {
 	float: left;
 }

@@ -44,11 +44,24 @@ describe('Champions client patch', () => {
   assert.match(html, /name="item2"/);
   assert.match(html, /value="Sitrus Berry" selected/);
   assert.match(html, /value="Standardite"/);
-  room.curSet = {species: 'Mew', moves: []};
+  room.curSetList = [
+   {species: 'Mew', item2: '', moves: ['Splash'], evs: {}},
+   {species: 'Pikachu', item2: '', moves: ['Splash'], evs: {}},
+  ];
+  room.curSet = room.curSetList[0];
   let saved = false;
   room.save = () => { saved = true; };
-  room.secondItemChange({currentTarget: {value: 'Standardite'}});
-  assert.equal(room.curSet.item2, 'Standardite');
+  const choice = (index, value) => ({currentTarget: {value, closest: () => ({getAttribute: () => String(index)})}});
+  room.secondItemChange(choice(1, 'Standardite'));
+  assert.equal(room.curSetList[0].item2, '');
+  assert.equal(room.curSetList[1].item2, 'Standardite');
+  assert.equal(toID(Storage.unpackTeam(room.curTeam.team)[1].item2), 'standardite');
+  assert(saved);
+  room.curSet = null;
+  saved = false;
+  room.secondItemChange(choice(0, 'Sitrus Berry'));
+  assert.equal(room.curSetList[0].item2, 'Sitrus Berry');
+  assert.equal(toID(Storage.unpackTeam(room.curTeam.team)[0].item2), 'sitrusberry');
   assert(saved);
  });
  it('calculates the adjusted BST using selected abilities and moves', () => {
