@@ -11,12 +11,24 @@ describe('Champions client patch', () => {
  it('shows the requested move updates from the Champions server data', () => {
   const dex = Dex.mod('champions');
   assert.equal(dex.moves.get('refresh').pp, 8);
-  assert.match(dex.moves.get('refresh').desc, /30%/);
+  assert.match(dex.moves.get('refresh').desc, /20%/);
   assert.equal(dex.moves.get('gust').accuracy, true);
   assert.match(dex.moves.get('gust').desc, /stat changes/);
   assert.equal(dex.moves.get('submission').basePower, 110);
   assert.equal(dex.moves.get('twister').basePower, 60);
   for (const id of ['ancientpower', 'ominouswind', 'silverwind']) assert.match(dex.moves.get(id).desc, /blocked or missed/);
+ });
+ it('shows the new stats, abilities, item, and move details from server data', () => {
+  const dex = Dex.mod('champions');
+  assert.equal(dex.species.get('articuno').baseStats.spa, 115);
+  assert.equal(dex.species.get('dragapult').baseStats.def, 65);
+  assert(Object.values(dex.species.get('dragapult').abilities).includes('Levitate'));
+  assert(Object.values(dex.species.get('zapdos').abilities).includes('Lightning Rod'));
+  assert.equal(dex.species.get('garchompmegaz').baseStats.spd, 75);
+  assert.equal(dex.items.get('combobelt').name, 'Combo Belt');
+  assert.equal(dex.moves.get('firefang').basePower, 70);
+  assert.match(dex.moves.get('healblock').shortDesc, /0\.5/);
+  assert.equal(championsTeamBST(dex, 'Articuno'), 515);
  });
  it('preserves the second item through legacy team storage and text export', () => {
   global.Config = {routes: {client: 'localhost'}};

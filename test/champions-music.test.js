@@ -47,7 +47,7 @@ describe('Champions battle music', () => {
 		mine.hp = 10; mine.fainted = false; battle.myPokemon = null;
 		assert.equal(state(battle).danger, false);
 	});
-	it('shuffles all eight tracks, plays the danger track, and honors mute', async () => {
+	it('shuffles all sixteen tracks, plays the danger track, and honors mute', async () => {
 		const bgm = sounds.loadChampionsBgm();
 		const [music, critical] = audios;
 		assert(music.paused);
@@ -55,8 +55,12 @@ describe('Champions battle music', () => {
 		bgm.resume();
 		assert(!music.paused);
 		const played = new Set([music.src]);
-		for (let i = 0; i < 7; i++) { music.listeners.ended(); played.add(music.src); }
-		assert.equal(played.size, 8);
+		for (let i = 0; i < 15; i++) { music.listeners.ended(); played.add(music.src); }
+		assert.equal(played.size, 16);
+		for (const file of ['battle-side-of-paradise.mp3', 'battle-free-for-all.mp3', 'battle-galar-guitar.mp3', 'battle-nerve-wracking.mp3', 'battle-get-pokemon.mp3', 'battle-raid.mp3', 'battle-scramble.mp3', 'battle-absolute-death.mp3']) {
+			assert(played.has(`/champions-audio/${file}`), file);
+			assert(fs.statSync(require('path').join(__dirname, '../play.pokemonshowdown.com/champions-audio', file)).size > 0, file);
+		}
 		const normalTrack = music.src;
 		bgm.setDanger(true);
 		assert(music.paused);

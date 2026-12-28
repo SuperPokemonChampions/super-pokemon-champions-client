@@ -105,6 +105,8 @@ export class BattleBGM {
 const CHAMPIONS_TRACKS = [
 	'battle-anime.mp3', 'battle-sinnoh-gym.mp3', 'battle-hoenn-heroes.mp3', 'battle-elite-four.mp3',
 	'battle-johto-victory.mp3', 'battle-johto-trainer.mp3', 'battle-trip.mp3', 'battle-unova-gym.mp3',
+	'battle-side-of-paradise.mp3', 'battle-free-for-all.mp3', 'battle-galar-guitar.mp3', 'battle-nerve-wracking.mp3',
+	'battle-get-pokemon.mp3', 'battle-raid.mp3', 'battle-scramble.mp3', 'battle-absolute-death.mp3',
 ];
 
 export function championsMusicState(battle: Battle) {
