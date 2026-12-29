@@ -1322,7 +1322,7 @@
 			this.$(".teamedit textarea").focus().select();
 			if ($(window).width() < 640) this.show();
 		},
-		renderSet: function (set, i) {
+		renderSet: function (set, i, hideSecondItem) {
 			var baseFormat = this.curTeam.format;
 			if (baseFormat.substr(-5) === 'draft') baseFormat = baseFormat.substr(0, baseFormat.length - 5);
 			var species = this.curTeam.dex.species.get(set.species);
@@ -1424,7 +1424,7 @@
 			if (this.curTeam.gen > 1 && !isLetsGo) buf += '<div class="setcell setcell-item"><label>Item</label><input type="text" name="item" class="textbox chartinput" value="' + BattleLog.escapeHTML(set.item) + '" autocomplete="off" /></div>';
 			if (this.curTeam.gen > 2 && !isLetsGo) buf += '<div class="setcell setcell-ability"><label>Ability</label><input type="text" name="ability" class="textbox chartinput" value="' + BattleLog.escapeHTML(set.ability) + '" autocomplete="off" /></div>';
 			buf += '</div>';
-			if ((this.curTeam.format || '').includes('superchampions')) {
+			if (!hideSecondItem && (this.curTeam.format || '').includes('superchampions')) {
 				buf += '<div class="setrow-item2"><label>Item 2</label><select aria-label="Item 2" name="item2" class="textbox"><option value="">(no item)</option>';
 				for (var secondItem of championsSecondItems) {
 					buf += '<option value="' + BattleLog.escapeHTML(secondItem) + '"' + (toID(set.item2) === toID(secondItem) ? ' selected' : '') + '>' + BattleLog.escapeHTML(secondItem) + '</option>';
@@ -2037,7 +2037,7 @@
 			// pokemon
 			buf += '<div class="teamchartbox individual">';
 			buf += '<ol class="teamchart">';
-			buf += this.renderSet(this.curSet, this.curSetLoc);
+			buf += this.renderSet(this.curSet, this.curSetLoc, true);
 			buf += '</ol>';
 			buf += '</div>';
 
@@ -2068,7 +2068,7 @@
 		},
 		updateSetTop: function () {
 			this.$('.teambar').html(this.renderTeambar());
-			this.$('.teamchart').first().html(this.renderSet(this.curSet, this.curSetLoc));
+			this.$('.teamchart').first().html(this.renderSet(this.curSet, this.curSetLoc, true));
 		},
 		renderTeambar: function () {
 			var buf = '';

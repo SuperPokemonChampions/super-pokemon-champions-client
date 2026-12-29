@@ -12,6 +12,8 @@ describe('Champions client patch', () => {
   const dex = Dex.mod('champions');
   assert.equal(dex.moves.get('refresh').pp, 8);
   assert.match(dex.moves.get('refresh').desc, /20%/);
+  assert.match(dex.moves.get('haze').desc, /stat changes of all active Pokémon/i);
+  assert.match(dex.moves.get('haze').shortDesc, /stat changes/i);
   assert.equal(dex.moves.get('gust').accuracy, true);
   assert.match(dex.moves.get('gust').desc, /stat changes/);
   assert.equal(dex.moves.get('submission').basePower, 110);
@@ -56,6 +58,8 @@ describe('Champions client patch', () => {
   assert.match(html, /name="item2"/);
   assert.match(html, /value="Sitrus Berry" selected/);
   assert.match(html, /value="Standardite"/);
+  const moveScreen = room.renderSet({species: 'Mew', item: 'Leftovers', item2: 'Sitrus Berry', ability: 'Synchronize', moves: [], evs: {}, nature: 'Hardy'}, 0, true);
+  assert.doesNotMatch(moveScreen, /name="item2"/);
   room.curSetList = [
    {species: 'Mew', item2: '', moves: ['Splash'], evs: {}},
    {species: 'Pikachu', item2: '', moves: ['Splash'], evs: {}},

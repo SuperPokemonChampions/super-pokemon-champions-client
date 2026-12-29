@@ -1929,7 +1929,7 @@ class TeamWizard extends preact.Component<{
 		}
 		this.props.onUpdate();
 	}
-	renderSet(set: Dex.PokemonSet | undefined, i: number) {
+	renderSet(set: Dex.PokemonSet | undefined, i: number, hideSecondItem = false) {
 		const { editor } = this.props;
 		const sprite = Dex.getTeambuilderSprite(set, editor.dex);
 		if (!set) {
@@ -2060,7 +2060,7 @@ class TeamWizard extends preact.Component<{
 								{set.item || <em>(no item)</em>}
 							</>}
 						</button>
-						{editor.format.includes('superchampions') && <label class="set-item2-label">Item 2 <select value={set.item2 || ''} onChange={ev => {
+						{!hideSecondItem && editor.format.includes('superchampions') && <label class="set-item2-label">Item 2 <select value={set.item2 || ''} onChange={ev => {
 							set.item2 = (ev.currentTarget as HTMLSelectElement).value;
 							this.handleSetChange();
 						}}>
@@ -2363,7 +2363,7 @@ class TeamWizard extends preact.Component<{
 					<i class="fa fa-plus"></i>
 				</button></li>}
 			</ul>
-			<div class="pad" style="padding-top:0">{this.renderSet(set, setIndex)}</div>
+			<div class="pad" style="padding-top:0">{this.renderSet(set, setIndex, true)}</div>
 			{type === 'stats' ? (
 				<StatForm editor={editor} set={set!} onChange={this.handleSetChange} />
 			) : type === 'details' ? (

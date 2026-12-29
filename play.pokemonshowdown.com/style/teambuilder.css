@@ -640,11 +640,15 @@ you can't delete it by pressing Backspace */
 	float: right;
 }
 .set-item2-label {
-	display: block;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 3px 4px;
 }
 .set-item2-label select {
 	box-sizing: border-box;
-	max-width: 100%;
+	min-width: 0;
+	flex: 1;
 }
 .set-button .set-moves .button {
 	line-height: 18px;
