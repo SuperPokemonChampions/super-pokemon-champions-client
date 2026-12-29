@@ -17,6 +17,7 @@ describe('Champions client patch', () => {
   assert.equal(dex.moves.get('lowkick').pp, 16);
   assert.match(dex.moves.get('lowkick').shortDesc, /10% flinch/);
   assert.match(dex.moves.get('confide').shortDesc, /\+0\.5/);
+  assert.match(dex.moves.get('hail').shortDesc, /\+0\.5/);
   assert.equal(dex.moves.get('gust').accuracy, true);
   assert.match(dex.moves.get('gust').desc, /stat changes/);
   assert.equal(dex.moves.get('submission').basePower, 110);
