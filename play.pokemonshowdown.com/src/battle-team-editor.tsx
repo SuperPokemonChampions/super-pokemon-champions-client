@@ -991,7 +991,7 @@ export class TeamEditor extends preact.Component<{
 
 		return <div class="teameditor">
 			{editor.format === 'superchampionssingles6v6' && <p class="team-totals">Team BST: {editor.sets.reduce((total, set) =>
-				total + championsTeamBST(editor.dex, set.species, set), 0)} / 2600</p>}
+				total + championsTeamBST(editor.dex, set.species, set), 0)} / 2700</p>}
 			<ul class="tabbar">
 				<li><button onClick={this.setTab} value="wizard" class={`button${this.wizard ? ' cur' : ''}`}>
 					Wizard

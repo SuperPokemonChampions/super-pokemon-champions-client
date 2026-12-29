@@ -14,6 +14,9 @@ describe('Champions client patch', () => {
   assert.match(dex.moves.get('refresh').desc, /20%/);
   assert.match(dex.moves.get('haze').desc, /stat changes of all active Pokémon/i);
   assert.match(dex.moves.get('haze').shortDesc, /stat changes/i);
+  assert.equal(dex.moves.get('lowkick').pp, 16);
+  assert.match(dex.moves.get('lowkick').shortDesc, /10% flinch/);
+  assert.match(dex.moves.get('confide').shortDesc, /\+0\.5/);
   assert.equal(dex.moves.get('gust').accuracy, true);
   assert.match(dex.moves.get('gust').desc, /stat changes/);
   assert.equal(dex.moves.get('submission').basePower, 110);
@@ -141,7 +144,7 @@ describe('Champions client patch', () => {
   assert.match(dex.moves.get('growl').desc, /\+0\.5/);
  });
  it('lists legal older-generation moves for Charizard and Calyrex', () => {
-  for (const [species, move] of [['charizard', 'dragonrage'], ['calyrex', 'astralbarrage'], ['calyrexshadow', 'astralbarrage']]) {
+  for (const [species, move] of [['charizard', 'dragonrage'], ['calyrex', 'astralbarrage'], ['calyrexshadow', 'astralbarrage'], ['zoroark', 'psychicfangs']]) {
    const search = new DexSearch('move', 'superchampionssingles6v6', species);
    assert(search.typedSearch.canLearn(species, move), species + ': ' + move);
    assert(search.typedSearch.getBaseResults().some(row => row[0] === 'move' && row[1] === move), species + ': ' + move);

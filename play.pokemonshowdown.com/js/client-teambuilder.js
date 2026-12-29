@@ -1247,7 +1247,7 @@
 					var teamBST = this.curSetList.reduce(function (total, set) {
 						return total + championsTeamBST(teamDex, set.species, set);
 					}, 0);
-					buf += '<p>Team BST: ' + teamBST + ' / 2600</p>';
+					buf += '<p>Team BST: ' + teamBST + ' / 2700</p>';
 				}
 				buf += '<ol class="teamchart">';
 				buf += '<li>' + this.clipboardHTML() + '</li>';
