@@ -107,6 +107,13 @@ const CHAMPIONS_TRACKS = [
 	'battle-johto-victory.mp3', 'battle-johto-trainer.mp3', 'battle-trip.mp3', 'battle-unova-gym.mp3',
 	'battle-side-of-paradise.mp3', 'battle-free-for-all.mp3', 'battle-galar-guitar.mp3', 'battle-nerve-wracking.mp3',
 	'battle-get-pokemon.mp3', 'battle-raid.mp3', 'battle-scramble.mp3', 'battle-absolute-death.mp3',
+	'battle-magmar.mp3', 'battle-ost-track-17.mp3', 'battle-opening-16.mp3', 'battle-season-15.mp3',
+	'battle-black-white-opening.mp3', 'battle-sinnoh-victors.mp3', 'battle-dp-dimension.mp3', 'battle-galactic-battles.mp3',
+	'battle-frontier.mp3', 'battle-advanced-battle.mp3', 'battle-advanced-challenge.mp3', 'battle-advanced.mp3',
+	'battle-master-quest.mp3', 'battle-johto-champions-opening.mp3', 'battle-johto-journeys-opening.mp3',
+	'battle-orange-islands.mp3', 'battle-opening-1.mp3', 'battle-team-aqua-magma.mp3', 'battle-real-vs-copy.mp3',
+	'battle-johto-champion.mp3', 'battle-team-rocket.mp3', 'battle-cause-for-alarm.mp3', 'battle-johto-wild.mp3',
+	'battle-who-is-stronger.mp3', 'battle-kanto-trainer-remix.mp3',
 ];
 
 export function championsMusicState(battle: Battle) {

@@ -47,7 +47,7 @@ describe('Champions battle music', () => {
 		mine.hp = 10; mine.fainted = false; battle.myPokemon = null;
 		assert.equal(state(battle).danger, false);
 	});
-	it('shuffles all sixteen tracks, plays the danger track, and honors mute', async () => {
+	it('shuffles all 41 tracks, plays the danger track, and honors mute', async () => {
 		const bgm = sounds.loadChampionsBgm();
 		const [music, critical] = audios;
 		assert(music.paused);
@@ -55,9 +55,16 @@ describe('Champions battle music', () => {
 		bgm.resume();
 		assert(!music.paused);
 		const played = new Set([music.src]);
-		for (let i = 0; i < 15; i++) { music.listeners.ended(); played.add(music.src); }
-		assert.equal(played.size, 16);
-		for (const file of ['battle-side-of-paradise.mp3', 'battle-free-for-all.mp3', 'battle-galar-guitar.mp3', 'battle-nerve-wracking.mp3', 'battle-get-pokemon.mp3', 'battle-raid.mp3', 'battle-scramble.mp3', 'battle-absolute-death.mp3']) {
+		for (let i = 0; i < 40; i++) { music.listeners.ended(); played.add(music.src); }
+		assert.equal(played.size, 41);
+		for (const file of ['battle-side-of-paradise.mp3', 'battle-free-for-all.mp3', 'battle-galar-guitar.mp3', 'battle-nerve-wracking.mp3', 'battle-get-pokemon.mp3', 'battle-raid.mp3', 'battle-scramble.mp3', 'battle-absolute-death.mp3',
+			'battle-magmar.mp3', 'battle-ost-track-17.mp3', 'battle-opening-16.mp3', 'battle-season-15.mp3',
+			'battle-black-white-opening.mp3', 'battle-sinnoh-victors.mp3', 'battle-dp-dimension.mp3', 'battle-galactic-battles.mp3',
+			'battle-frontier.mp3', 'battle-advanced-battle.mp3', 'battle-advanced-challenge.mp3', 'battle-advanced.mp3',
+			'battle-master-quest.mp3', 'battle-johto-champions-opening.mp3', 'battle-johto-journeys-opening.mp3',
+			'battle-orange-islands.mp3', 'battle-opening-1.mp3', 'battle-team-aqua-magma.mp3', 'battle-real-vs-copy.mp3',
+			'battle-johto-champion.mp3', 'battle-team-rocket.mp3', 'battle-cause-for-alarm.mp3', 'battle-johto-wild.mp3',
+			'battle-who-is-stronger.mp3', 'battle-kanto-trainer-remix.mp3']) {
 			assert(played.has(`/champions-audio/${file}`), file);
 			assert(fs.statSync(require('path').join(__dirname, '../play.pokemonshowdown.com/champions-audio', file)).size > 0, file);
 		}
